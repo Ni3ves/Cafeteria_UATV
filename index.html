@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cafetería - Pedido</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+
+            /* Imagen de fondo de cafetería */
+            background-image: url("fondo-cafeteria.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-family: Arial, sans-serif;
+        }
+
+        /* Capa para suavizar la imagen */
+        .overlay {
+            background-color: rgba(255, 255, 255, 0.75);
+            padding: 45px;
+            border-radius: 18px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            width: 330px;
+        }
+
+        h2 {
+            color: #5d4037;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+
+        /* Botón con efecto */
+        button {
+            background: linear-gradient(135deg, #a1887f, #8d6e63);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Efecto al pasar el mouse */
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Efecto al dar clic */
+        button:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay">
+        <h2>Bienvenido a la Cafetería UATV</h2>
+        <input type="text" id="nombre" placeholder="Ingresa tu nombre"
+  oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '')">
+
+        <button onclick="irAPedido()" class="btn-click">Hacer pedido</button>
+    </div>
+
+    <script>
+        function irAPedido() {
+            let nombre = document.getElementById("nombre").value.trim();
+
+    if(nombre === ""){
+        alert("Por favor ingresa tu nombre");
+        return;
+    }
+
+    localStorage.setItem("cliente", nombre);
+    window.location.href = "pedido.html";
+    }
+
+
+    </script>
+
+</body>
+</html>

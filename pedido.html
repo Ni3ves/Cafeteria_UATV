@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cafetería - Pedidos</title>
+
+<style>
+body{
+    margin:0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #fbe7c6, #f7d9c4);
+}
+
+/* CONTENEDOR GENERAL */
+.contenedor{
+    width:90%;
+    margin:30px auto;
+    background:#fff;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    overflow:hidden;
+}
+
+/* BARRA SUPERIOR */
+.barra{
+    height:50px;
+    background:#8d6e63;
+}
+
+/* CUERPO */
+.cuerpo{
+    display:flex;
+    padding:20px;
+}
+
+/* MENU LATERAL */
+.menu{
+    width:20%;
+    background:#f3ede7;
+    border-radius:10px;
+    padding:20px;
+}
+
+.menu h3{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.menu button{
+    width:100%;
+    margin-bottom:10px;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#bcaaa4;
+    color:#fff;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.menu button:hover{
+    background:#8d6e63;
+    transform:scale(1.05);
+}
+
+/* PRODUCTOS */
+.productos{
+    width:50%;
+    margin:0 20px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.card{
+    background:#fff;
+    border-radius:15px;
+    padding:15px;
+    text-align:center;
+    box-shadow:0 5px 15px rgba(0,0,0,0.15);
+}
+
+.card img{
+    width:100%;
+    height:120px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+.card h4{
+    margin:10px 0 5px;
+}
+
+.card p{
+    margin:0;
+    font-weight:bold;
+}
+
+.card button{
+    margin-top:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:20px;
+    background:#6d4c41;
+    color:#fff;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.card button:hover{
+    background:#4e342e;
+    transform:scale(1.1);
+}
+
+/* CARRITO */
+.carrito{
+    width:30%;
+    background:#f3ede7;
+    border-radius:10px;
+    padding:20px;
+}
+
+.carrito h3{
+    text-align:center;
+}
+
+.lista{
+    min-height:200px;
+}
+
+.total{
+    font-size:20px;
+    margin-top:15px;
+    font-weight:bold;
+    text-align:right;
+}
+
+.pagar{
+    width:100%;
+    margin-top:15px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#388e3c;
+    color:#fff;
+    font-size:18px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.pagar:hover{
+    background:#2e7d32;
+    transform:scale(1.05);
+}
+/* MODAL */
+.modal{
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background: rgba(0,0,0,0.6);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+}
+
+.modal-contenido{
+    background:#fff;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    width:350px;
+    animation: zoom 0.3s ease;
+}
+
+@keyframes zoom{
+    from{transform:scale(0.7)}
+    to{transform:scale(1)}
+}
+
+.modal-contenido img{
+    width:100%;
+    max-height:350px;
+    object-fit: contain; /* 👈 CLAVE */
+    background:#f5f5f5;
+}
+
+.cerrar{
+    position:absolute;
+    top:15px;
+    right:20px;
+    cursor:pointer;
+    font-size:20px;
+}
+
+#btnAgregarModal{
+    margin-top:15px;
+    padding:10px 20px;
+    border:none;
+    border-radius:20px;
+    background:#6d4c41;
+    color:#fff;
+    font-size:16px;
+    cursor:pointer;
+}
+.btn-pedir{
+    margin-top:10px;
+    padding:8px;
+    width:100%;
+    border:none;
+    border-radius:20px;
+    background:#388e3c;
+    color:#fff;
+    font-size:15px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.btn-pedir:hover{
+    background:#2e7d32;
+    transform:scale(1.05);
+}
+
+.btn-ver{
+    margin-top:8px;
+    padding:8px;
+    width:100%;
+    border:none;
+    border-radius:20px;
+    background:#6d4c41;
+    color:#fff;
+    font-size:15px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
+<div class="contenedor">
+
+    <div class="barra"></div>
+
+    <div class="cuerpo">
+
+        <!-- MENU -->
+        <div class="menu">
+            <h3>Menú</h3>
+            <button onclick="mostrar('desayuno')">Desayunos</button>
+            <button onclick="mostrar('comida')">Comidas</button>
+            <button onclick="mostrar('bebida')">Bebidas</button>
+            <button onclick="mostrar('postre')">Postres</button>
+            <button onclick="mostrar('chucheria')">Chuchería</button>
+        </div>
+
+        <!-- PRODUCTOS -->
+        <div class="productos" id="productos"></div>
+
+        <!-- CARRITO -->
+        <div class="carrito">
+            <h3>Pedido</h3>
+            <div class="lista" id="lista"></div>
+            <div class="total">Total: $<span id="total">0</span></div>
+            <button class="pagar" onclick="generarTicket()">Generar Ticket</button>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL IMAGEN GRANDE -->
+<div class="modal" id="modal">
+    <div class="modal-contenido">
+        <span class="cerrar" onclick="cerrarModal()">✖</span>
+        <img id="modalImg">
+        <h3 id="modalNombre"></h3>
+        <p id="modalPrecio"></p>
+        <button id="btnAgregarModal">Agregar al carrito</button>
+    </div>
+</div>
+
+
+<script>
+let cliente = localStorage.getItem("cliente");
+
+if(!cliente){
+    window.location.href = "index.html";
+}
+
+let total = 0;
+let carrito = {};
+let productoActual = {};
+
+const datos = {
+    desayuno:[
+        {nombre:"Huevo con jamon", precio:45, imagen:"huevo.jpg"},
+        {nombre:"Chilaquiles verdes", precio:50, imagen:"chilaquiles.jpg"},
+        {nombre:"Picaditas verdes y rojas", precio:35, imagen:"picaditas.jpg"},
+        {nombre:"Licuado de platano", precio:25, imagen:"licuadoplatano.jpg"},
+        {nombre:"Licuado de fresa", precio:30, imagen:"licuadofresa.jpg"},
+        {nombre:"Omelette de jamon", precio:40, imagen:"omeletjamon.jpg"},
+        {nombre:"Sandwich de pollo", precio:45, imagen:"sanduich.jpg"},
+        {nombre:"Torta de jamon", precio:35, imagen:"tortajamon.jpg"},
+        {nombre:"Hot Cakes", precio:30, imagen:"hotcakes.jpg"}
+    ],
+    comida:[
+        {nombre:"Enchiladas verdes", precio:40, imagen:"enchiladas.jpg"},
+        {nombre:"Hamburguesa con papas", precio:75, imagen:"hamburguesa.jpg"},
+        {nombre:"Quesadillas de tinga", precio:45, imagen:"quesadillastinga.jpg"},
+        {nombre:"Pechuga enpanizada", precio:55, imagen:"pechugaenpa.jpg"},
+        {nombre:"Tacos de vistec", precio:40, imagen:"tacosbistec.jpg"},
+        {nombre:"Tacos de chorizo", precio:40, imagen:"tacoschori.jpg"},
+        {nombre:"Asado de puerco", precio:65, imagen:"asadopuerco.jpg"},
+        {nombre:"Molotes de quesillo", precio:45, imagen:"molotes.jpg"},
+        {nombre:"Tacos al pastor", precio:45, imagen:"tacos.jpg"}
+    ],
+    bebida:[
+        {nombre:"Café", precio:20, imagen:"cafe.jpg"},
+        {nombre:"Coca Cola", precio:19, imagen:"cocacola.jpg"},
+        {nombre:"Agua 600ml", precio:10, imagen:"agua.jpg"},
+        {nombre:"Agua de jamaica", precio:15, imagen:"aguajamaica.jpg"},
+        {nombre:"Cafe frio", precio:18, imagen:"cafefrio.jpg"},
+        {nombre:"Agua 1L", precio:20, imagen:"agua1l.jpg"},
+        {nombre:"Boing de uva", precio:17, imagen:"bouva.jpg"},
+        {nombre:"Boing de fresa", precio:17, imagen:"bofresa.jpg"},
+        {nombre:"Boing de mango", precio:17, imagen:"jugomango.jpg"}
+    ],
+    postre:[
+        {nombre:"Pastel de fresa", precio:30, imagen:"pastel.jpg"},
+        {nombre:"Gelatina de mosaico", precio:15, imagen:"gelatina.jpg"},
+        {nombre:"Choco flan", precio:20, imagen:"chocoflan.jpg"},
+        {nombre:"Donas rrellenas", precio:15, imagen:"donasrrellenas.jpg"},
+        {nombre:"Donas de chocolates", precio:15, imagen:"donaschoco.jpg"},
+        {nombre:"Pan rrelleno de fresa", precio:15, imagen:"panfresa.jpg"},
+        {nombre:"Mantecada", precio:10, imagen:"mantecada.jpg"},
+        {nombre:"Fruta picada", precio:25, imagen:"fruta.jpg"},
+        {nombre:"Flan", precio:20, imagen:"flan.jpg"}
+    ],
+    chucheria:[
+        {nombre:"Papas chidas", precio:18, imagen:"papas.jpg"},
+        {nombre:"Galletas oreo", precio:22, imagen:"galletasoreo.jpg"},
+        {nombre:"Gomitas delfin", precio:15, imagen:"gomitasazul.jpg"},
+        {nombre:"Gomitas mango", precio:15, imagen:"gomitasmango.jpg"},
+        {nombre:"Gomitas de lombriz", precio:15, imagen:"gomitaslom.jpg"},
+        {nombre:"Pistaches", precio:20, imagen:"pistaches.jpg"},
+        {nombre:"Cacahuates enchilados", precio:15, imagen:"cacahuatesenchi.jpg"},
+        {nombre:"Paleta tutsi pop", precio:8, imagen:"paletapop.jpg"},
+        {nombre:"Chocolate kinder delice", precio:22, imagen:"chocolatekinder.jpg"}
+    ]
+};
+
+function mostrar(tipo){
+    const cont = document.getElementById("productos");
+    cont.innerHTML = "";
+
+    datos[tipo].forEach(p=>{
+        cont.innerHTML += `
+        <div class="card">
+            <img src="${p.imagen}">
+            <h4>${p.nombre}</h4>
+            <p>$${p.precio}</p>
+
+            <!-- BOTÓN PEDIR RÁPIDO -->
+            <button class="btn-pedir"
+                onclick="agregar('${p.nombre}', ${p.precio})">
+                Pedir
+            </button>
+
+            <!-- BOTÓN VER DETALLE -->
+            <button class="btn-ver"
+                onclick="abrirModal('${p.nombre}', ${p.precio}, '${p.imagen}')">
+                Ver
+            </button>
+        </div>`;
+    });
+}
+
+function agregar(nombre, precio){
+    if(carrito[nombre]){
+        carrito[nombre].cantidad++;
+    } else {
+        carrito[nombre] = {
+            precio: precio,
+            cantidad: 1
+        };
+    }
+    actualizarCarrito();
+}
+
+function actualizarCarrito(){
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+    total = 0;
+
+    for(let nombre in carrito){
+        let p = carrito[nombre];
+        let subtotal = p.precio * p.cantidad;
+        total += subtotal;
+
+        lista.innerHTML += `
+        <div>
+            <strong>${nombre}</strong><br>
+            $${p.precio} x ${p.cantidad} = $${subtotal}
+            <br>
+            <button onclick="cambiarCantidad('${nombre}', 1)">+</button>
+            <button onclick="cambiarCantidad('${nombre}', -1)">-</button>
+        </div>
+        <hr>`;
+    }
+
+    document.getElementById("total").innerText = total;
+}
+
+function cambiarCantidad(nombre, cambio){
+    carrito[nombre].cantidad += cambio;
+
+    if(carrito[nombre].cantidad <= 0){
+        delete carrito[nombre];
+    }
+
+    actualizarCarrito();
+}
+
+function abrirModal(nombre, precio, imagen){
+    productoActual = {nombre, precio, imagen};
+
+    document.getElementById("modalImg").src = imagen;
+    document.getElementById("modalNombre").innerText = nombre;
+    document.getElementById("modalPrecio").innerText = "$" + precio;
+
+    document.getElementById("modal").style.display = "flex";
+}
+
+function cerrarModal(){
+    document.getElementById("modal").style.display = "none";
+}
+
+
+
+window.onload = function(){
+    document.getElementById("btnAgregarModal").onclick = function(){
+        agregar(productoActual.nombre, productoActual.precio);
+        cerrarModal();
+    };
+
+    mostrar('desayuno');
+};
+
+function generarTicket(){
+    let cliente = localStorage.getItem("cliente");
+
+    let productos = [];
+    for(let nombre in carrito){
+        productos.push({
+            nombre: nombre,
+            precio: carrito[nombre].precio,
+            cantidad: carrito[nombre].cantidad
+        });
+    }
+
+    let form = document.createElement("form");
+    form.method = "POST";
+    form.action = "generar_ticket.php";
+    form.target = "_blank";
+
+    form.innerHTML = `
+        <input type="hidden" name="cliente" value="${cliente}">
+        <input type="hidden" name="productos" value='${JSON.stringify(productos)}'>
+        <input type="hidden" name="total" value="${total}">
+    `;
+
+    document.body.appendChild(form);
+    form.submit();
+    form.remove();
+
+    // AQUÍ VA LA LIMPIEZA
+    localStorage.removeItem("cliente");
+    carrito = {};
+    total = 0;
+
+    // Pequeña pausa y regreso al inicio
+    alert("Pedido realizado correctamente");
+    setTimeout(() => {
+        window.location.href = "index.html";
+    }, 600);
+}
+
+function generarTicket(){
+
+    const { jsPDF } = window.jspdf;
+
+    // Tamaño ticket (80mm ancho)
+    const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: [80, 200]
+    });
+
+    // ===== DATOS =====
+    let cliente = localStorage.getItem("cliente");
+
+    let productos = [];
+    for(let nombre in carrito){
+        productos.push({
+            nombre: nombre,
+            precio: carrito[nombre].precio,
+            cantidad: carrito[nombre].cantidad
+        });
+    }
+
+    let totalFinal = total;
+
+    // ===== FECHA Y FOLIO =====
+    let fechaObj = new Date();
+
+    let fecha = fechaObj.toLocaleString("es-MX", {
+        timeZone: "America/Mexico_City"
+    });
+
+    let folio = "FD-" +
+        fechaObj.getFullYear() +
+        (fechaObj.getMonth()+1).toString().padStart(2,"0") +
+        fechaObj.getDate().toString().padStart(2,"0") +
+        "-" +
+        fechaObj.getHours().toString().padStart(2,"0") +
+        fechaObj.getMinutes().toString().padStart(2,"0") +
+        fechaObj.getSeconds().toString().padStart(2,"0");
+
+    // ===== POSICIÓN VERTICAL =====
+    let y = 10;
+
+    // ===== ENCABEZADO =====
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(12);
+    doc.text("CAFETERIA UATV", 40, y, {align:"center"});
+
+    y += 6;
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(9);
+    doc.text("Folio: " + folio, 40, y, {align:"center"});
+
+    y += 5;
+    doc.text("Fecha: " + fecha, 40, y, {align:"center"});
+
+    y += 6;
+    doc.text("Cliente: " + cliente, 5, y);
+
+    y += 4;
+    doc.text("--------------------------------", 5, y);
+
+    // ===== ENCABEZADO TABLA =====
+    y += 5;
+    doc.setFont("helvetica","bold");
+    doc.text("Producto", 5, y);
+    doc.text("Cant", 45, y);
+    doc.text("Sub", 75, y, {align:"right"});
+
+    doc.setFont("helvetica","normal");
+
+    // ===== PRODUCTOS =====
+    productos.forEach(p => {
+        let subtotal = p.precio * p.cantidad;
+
+        y += 5;
+        doc.text(p.nombre, 5, y);
+        doc.text(String(p.cantidad), 48, y);
+        doc.text("$"+subtotal, 75, y, {align:"right"});
+    });
+
+    // ===== TOTAL =====
+    y += 5;
+    doc.text("--------------------------------", 5, y);
+
+    y += 6;
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(11);
+    doc.text("TOTAL: $" + totalFinal, 75, y, {align:"right"});
+
+    // ===== MENSAJE FINAL =====
+    y += 8;
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(9);
+    doc.text("Gracias por su compra", 40, y, {align:"center"});
+
+    // ===== GUARDAR PDF =====
+    doc.save("ticket.pdf");
+
+    // ===== LIMPIAR Y REGRESAR =====
+    localStorage.removeItem("cliente");
+    carrito = {};
+    total = 0;
+
+    setTimeout(()=>{
+        window.location.href = "index.html";
+    },500);
+}
+</script>
+
+</body>
+</html>
